@@ -1107,3 +1107,49 @@ class RouteTests(DriverTests):
         self.login(self.dist)
         d = self.client.get(f"/api/v1/admin/orders/{self.their_order}/").data
         self.assertIsNotNone(d["tracking"])  # not taken as 40 minutes old
+
+
+class SiteInquiryTests(Base):
+    form = {"company": "مطعم", "name": "سامر", "phone": "0944000111", "email": "a@b.com", "message": "نريد عرض سعر لكمية كبيرة"}
+
+    def test_inquiry_is_saved_and_admins_told(self):
+        from apps.notifications.models import AdminNotification
+        from apps.store.models import SiteInquiry
+
+        r = self.client.post("/api/v1/site/inquiries/", self.form, format="json", HTTP_ORIGIN="https://alasfoodstuff.com")
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual(r["Access-Control-Allow-Origin"], "https://alasfoodstuff.com")
+        inq = SiteInquiry.objects.get()
+        self.assertFalse(inq.emailed)  # no mail host in tests
+        self.assertTrue(AdminNotification.objects.filter(data__inquiry_id=inq.id).exists())
+
+    def test_preflight_and_foreign_origin(self):
+        r = self.client.options("/api/v1/site/inquiries/", HTTP_ORIGIN="https://www.alasfoodstuff.com")
+        self.assertEqual(r.status_code, 204)
+        self.assertEqual(r["Access-Control-Allow-Origin"], "https://www.alasfoodstuff.com")
+        r = self.client.options("/api/v1/site/inquiries/", HTTP_ORIGIN="https://evil.example")
+        self.assertFalse(r.has_header("Access-Control-Allow-Origin"))
+
+    def test_honeypot_and_validation(self):
+        from apps.store.models import SiteInquiry
+
+        r = self.client.post("/api/v1/site/inquiries/", {**self.form, "website": "spam"}, format="json")
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(SiteInquiry.objects.count(), 0)
+        r = self.client.post("/api/v1/site/inquiries/", {**self.form, "email": "x"}, format="json")
+        self.assertEqual(r.status_code, 400)
+
+    def test_email_goes_to_the_company_mailbox(self):
+        from unittest import mock
+
+        from django.core import mail
+        from django.test import override_settings
+
+        with override_settings(INQUIRY_SMTP_HOST="mx.example"), mock.patch("apps.store.inquiries.get_connection",
+                                                                         lambda *a, **k: mail.get_connection("django.core.mail.backends.locmem.EmailBackend")):
+            self.client.post("/api/v1/site/inquiries/", {**self.form, "product": "مشمش مجفف"}, format="json")
+        self.assertEqual(len(mail.outbox), 1)
+        m = mail.outbox[0]
+        self.assertEqual(m.to, ["info@alasfoodstuff.com"])
+        self.assertEqual(m.reply_to, ["a@b.com"])
+        self.assertIn("مشمش مجفف", m.subject)

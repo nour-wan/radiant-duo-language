@@ -94,3 +94,27 @@ class LegalPage(models.Model):
 
     class Meta:
         ordering = ["id"]
+
+
+class SiteInquiry(models.Model):
+    """A message sent from the contact / quote form on alasfoodstuff.com. Kept here so none is lost,
+    and also emailed to the company mailbox and pushed to the admin app."""
+
+    company = models.CharField(max_length=150)
+    name = models.CharField(max_length=120)
+    phone = models.CharField(max_length=40)
+    email = models.EmailField()
+    product = models.CharField(max_length=200, blank=True)
+    quantity = models.CharField(max_length=120, blank=True)
+    message = models.TextField(max_length=4000)
+    locale = models.CharField(max_length=5, blank=True)
+    ip = models.GenericIPAddressField(null=True, blank=True)
+    emailed = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name_plural = "site inquiries"
+
+    def __str__(self):
+        return f"{self.company} — {self.name}"

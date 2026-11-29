@@ -135,6 +135,7 @@ REST_FRAMEWORK = {
         "password_reset": "5/hour",
         "phone_code": "10/hour",
         "orders": "20/hour",
+        "inquiry": "8/hour",
     },
     "EXCEPTION_HANDLER": "apps.core.exceptions.exception_handler",
     # ?format=csv selects our CSV exports; don't let DRF treat it as a renderer switch (that returns 404)
@@ -162,6 +163,13 @@ else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Alas Foodstuff <info@alasfoodstuff.com>")
 ADMIN_NOTIFY_EMAIL = env("ADMIN_NOTIFY_EMAIL", "info@alasfoodstuff.com")
+# Website contact form: delivered straight to the company's Microsoft 365 mailbox via its MX host
+# (port 25, STARTTLS, no login). Needs the server's IP in the domain's SPF record. Empty host → not emailed.
+INQUIRY_EMAIL = env("INQUIRY_EMAIL", "info@alasfoodstuff.com")
+INQUIRY_FROM_EMAIL = env("INQUIRY_FROM_EMAIL", "Alas Website <info@alasfoodstuff.com>")
+INQUIRY_SMTP_HOST = env("INQUIRY_SMTP_HOST")
+INQUIRY_SMTP_PORT = int(env("INQUIRY_SMTP_PORT", "25"))
+SITE_ORIGINS = [o.strip() for o in env("SITE_ORIGINS", "https://alasfoodstuff.com,https://www.alasfoodstuff.com").split(",") if o.strip()]
 
 GOOGLE_CLIENT_IDS = [c.strip() for c in env("GOOGLE_CLIENT_IDS").split(",") if c.strip()]
 FCM_PROJECT_ID = env("FCM_PROJECT_ID")
