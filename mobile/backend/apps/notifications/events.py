@@ -232,7 +232,7 @@ def delivery_assigned(order):
     who = order.business_name or order.customer_name
     fcm.send_localized_async(
         tokens,
-        {"ar": ("عندك توصيلة جديدة 🚚", f"{order.number} — {who} — {order.area}"),
+        {"ar": ("لديك توصيلة جديدة 🚚", f"{order.number} — {who} — {order.area}"),
          "en": ("New delivery 🚚", f"{order.number} — {who} — {order.area}")},
         {"kind": "admin_order", "order_id": order.id, "number": order.number},
     )

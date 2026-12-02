@@ -143,11 +143,12 @@ def legal_page_html(request, slug):
     )
 
 
-APK_NAME = re.compile(r"^alas-foodstuff-(?P<version>[0-9][0-9A-Za-z.+-]*)\.apk$")
+# Only the admin app is offered here; customers install the store app from Google Play.
+APK_NAME = re.compile(r"^alas-admin-(?P<version>[0-9][0-9A-Za-z.+-]*)\.apk$")
 
 
 def latest_apk():
-    """Newest store APK in DOWNLOADS_DIR, named alas-foodstuff-<version>.apk."""
+    """Newest admin APK in DOWNLOADS_DIR, named alas-admin-<version>.apk."""
     folder = settings.DOWNLOADS_DIR
     if not folder.is_dir():
         return None
@@ -165,7 +166,7 @@ def latest_apk():
 
 
 def download_page(request):
-    """Public page with a direct APK download for customers who can't use Google Play."""
+    """Download page of the admin app (owner, staff, distributors and drivers)."""
     lang = "en" if request.GET.get("lang") == "en" else "ar"
     return render(request, "download/page.html", {"lang": lang, "apk": latest_apk(), "store": StoreSettings.load()})
 

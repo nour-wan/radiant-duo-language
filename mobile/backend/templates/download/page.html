@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if lang == 'ar' %}تحميل التطبيق — {{ store.name_ar }}{% else %}Download the app — {{ store.name_en }}{% endif %}</title>
+<title>{% if lang == 'ar' %}تطبيق الإدارة — {{ store.name_ar }}{% else %}Admin app — {{ store.name_en }}{% endif %}</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
@@ -40,8 +40,8 @@ footer{margin-top:24px;font-size:.85rem;color:var(--muted);text-align:center}
 <main class="wrap">
 <div class="card">
   <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#254f3d"/><path d="M17 41c9-2 16-9 18-23 9 6 14 16 10 25-4 9-17 10-24 4 7-2 13-7 17-15-5 5-11 9-21 9Z" fill="#f3eadb"/></svg>
-  <h1>{% if lang == 'ar' %}تطبيق {{ store.name_ar }}{% else %}{{ store.name_en }} app{% endif %}</h1>
-  <p class="muted">{% if lang == 'ar' %}لأجهزة أندرويد · اطلب المكونات الغذائية بأسعار الجملة وتابع طلباتك وكشف حسابك{% else %}For Android · Order wholesale ingredients, track your orders and your account statement{% endif %}</p>
+  <h1>{% if lang == 'ar' %}تطبيق الإدارة{% else %}Admin app{% endif %}</h1>
+  <p class="muted">{% if lang == 'ar' %}لأجهزة أندرويد · لصاحب المتجر والموظفين والموزّعين والسائقين{% else %}For Android · For the owner, staff, distributors and drivers{% endif %}</p>
   {% if apk %}
     <a class="btn" href="/download/files/{{ apk.name }}" download>{% if lang == 'ar' %}تحميل التطبيق{% else %}Download the app{% endif %}</a>
     <p class="muted">{% if lang == 'ar' %}الإصدار{% else %}Version{% endif %} <span class="num">{{ apk.version }}</span> · <span class="num">{{ apk.size_mb }} MB</span> · <span class="num">{{ apk.updated_at|date:"Y-m-d" }}</span></p>

@@ -45,6 +45,8 @@ class VariantSerializer(serializers.ModelSerializer):
     in_stock = serializers.SerializerMethodField()
     price = serializers.SerializerMethodField()
     discount_price = serializers.SerializerMethodField()
+    # No minimum order quantity: customers may order any quantity from 1.
+    min_order_qty = serializers.SerializerMethodField()
 
     class Meta:
         model = Variant
@@ -54,7 +56,10 @@ class VariantSerializer(serializers.ModelSerializer):
         ]
 
     def get_in_stock(self, obj):
-        return obj.stock >= obj.min_order_qty
+        return obj.stock >= 1
+
+    def get_min_order_qty(self, obj):
+        return 1
 
     def get_price(self, obj):
         return _syp(obj.price)
@@ -100,7 +105,7 @@ class ProductListSerializer(serializers.ModelSerializer):
         return _syp(v.discount_price) if v and v.discount_price and v.discount_price < v.price else None
 
     def get_in_stock(self, obj):
-        return any(v.stock >= v.min_order_qty for v in _active_variants(obj))
+        return any(v.stock >= 1 for v in _active_variants(obj))
 
 
 class ProductDetailSerializer(ProductListSerializer):

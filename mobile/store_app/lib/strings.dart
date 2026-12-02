@@ -6,9 +6,9 @@ const storeStrings = <String, List<String>>{
 
   // Onboarding
   'app.sounds': ['صوت فتح التطبيق', 'Opening sound'],
-  'app.sounds_hint': ['ما بيطلع إذا الموبايل على الصامت', 'Silent when the phone is on silent'],
+  'app.sounds_hint': ['لا يعمل عندما يكون الهاتف على الوضع الصامت', 'Silent when the phone is on silent'],
   'profile.distributor_code': ['كود الموزّع (اختياري)', 'Distributor code (optional)'],
-  'profile.distributor_code_hint': ['إذا عطاك موزّع كود، اكتبه هون حتى توصلك طلباتك عن طريقه', 'If a distributor gave you a code, enter it so your orders go through them'],
+  'profile.distributor_code_hint': ['إذا أعطاك موزّع كوداً، فاكتبه هنا لتصل طلباتك عن طريقه', 'If a distributor gave you a code, enter it so your orders go through them'],
   'profile.distributor': ['موزّعك', 'Your distributor'],
   'addr.details_optional': ['تفاصيل إضافية (اختياري)', 'Extra details (optional)'],
   'ob.skip': ['تخطي', 'Skip'],
@@ -19,7 +19,7 @@ const storeStrings = <String, List<String>>{
   'ob.2.title': ['توصيل لمنشأتك', 'Delivery to your business'],
   'ob.2.body': ['أو استلام من المحل. تابع طلبك خطوة بخطوة، والدفع نقداً عند الاستلام.', 'Or pick up from the store. Track your order step by step and pay cash on delivery.'],
   'ob.3.title': ['عروض وخصومات وكوبونات', 'Offers, discounts and coupons'],
-  'ob.3.body': ['عروض متجددة على المنتجات، خصومات على طلبات التطبيق، وكوبونات خصم خاصة فيك.', 'Fresh offers on products, discounts on app orders, and discount coupons just for you.'],
+  'ob.3.body': ['عروض متجددة على المنتجات، وخصومات على طلبات التطبيق، وكوبونات خصم خاصة بك.', 'Fresh offers on products, discounts on app orders, and discount coupons just for you.'],
   'ob.cash': ['الدفع عند الاستلام', 'Pay on delivery'],
   'ob.coupon': ['كوبون خصم', 'Coupon'],
   'ob.offer': ['عرض', 'Offer'],

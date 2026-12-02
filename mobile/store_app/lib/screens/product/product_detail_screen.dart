@@ -38,12 +38,12 @@ class _ProductBody extends StatefulWidget {
 
 class _ProductBodyState extends State<_ProductBody> {
   late Variant? _variant = widget.product.variants.where((v) => v.inStock).firstOrNull ?? widget.product.variants.firstOrNull;
-  late int _qty = _variant?.minOrderQty ?? 1;
+  late int _qty = 1;
   int _image = 0;
 
   void _selectVariant(Variant v) => setState(() {
         _variant = v;
-        _qty = v.minOrderQty;
+        _qty = 1;
       });
 
   void _add() {
@@ -130,7 +130,7 @@ class _ProductBodyState extends State<_ProductBody> {
                   ChoiceChip(
                     label: Column(mainAxisSize: MainAxisSize.min, children: [
                       Text(option.label(lang)),
-                      Text(money(option.effectivePrice), style: t.textTheme.labelSmall?.copyWith(fontFamily: 'packages/alas_shared/Manrope')),
+                      Text(money(option.effectivePrice), style: TextStyle(fontSize: t.textTheme.labelSmall?.fontSize, fontFamily: 'packages/alas_shared/Manrope')),
                     ]),
                     selected: option.id == v?.id,
                     onSelected: (_) => _selectVariant(option),
@@ -141,14 +141,8 @@ class _ProductBodyState extends State<_ProductBody> {
                 Row(children: [
                   Text(context.tr('product.quantity'), style: t.textTheme.titleSmall),
                   const Spacer(),
-                  QuantityStepper(value: _qty, min: v.minOrderQty, max: v.stock, onChanged: (q) => setState(() => _qty = q)),
+                  QuantityStepper(value: _qty, min: 1, max: v.stock, onChanged: (q) => setState(() => _qty = q)),
                 ]),
-                if (v.minOrderQty > 1)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(context.tr('product.min_qty', {'n': v.minOrderQty}),
-                        style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-                  ),
               ],
               const SizedBox(height: 24),
               Text(context.tr('product.description'), style: t.textTheme.titleMedium),

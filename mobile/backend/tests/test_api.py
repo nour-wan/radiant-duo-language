@@ -68,7 +68,7 @@ class PricingTests(Base):
             {"variant_id": self.v10.id, "quantity": 4},
         ]}, format="json")
         problems = {line["variant_id"]: line["problem"] for line in r.data["lines"]}
-        self.assertEqual(problems[self.v1.id], "below_min_qty")
+        self.assertIsNone(problems[self.v1.id])  # no minimum order quantity any more
         self.assertEqual(problems[self.v10.id], "insufficient_stock")
         self.assertFalse(r.data["ok"])
 
@@ -491,14 +491,17 @@ class DownloadPageTests(TestCase):
 
         with tempfile.TemporaryDirectory() as folder, self.settings(DOWNLOADS_DIR=Path(folder)):
             self.assertContains(self.client.get("/download/"), "قريباً")
-            old, new = Path(folder, "alas-foodstuff-1.0.0.apk"), Path(folder, "alas-foodstuff-1.0.1.apk")
+            old, new = Path(folder, "alas-admin-1.0.0-b20.apk"), Path(folder, "alas-admin-1.0.0-b21.apk")
             old.write_bytes(b"old")
             new.write_bytes(b"new")
             Path(folder, "other.apk").write_bytes(b"ignored")
+            Path(folder, "alas-foodstuff-1.0.0-9.apk").write_bytes(b"store app: not offered here")
             os.utime(old, (1, 1))
             r = self.client.get("/download/")
-            self.assertContains(r, "/download/files/alas-foodstuff-1.0.1.apk")
-            self.assertNotContains(r, "alas-foodstuff-1.0.0.apk")
+            self.assertContains(r, "/download/files/alas-admin-1.0.0-b21.apk")
+            self.assertNotContains(r, "alas-admin-1.0.0-b20.apk")
+            self.assertNotContains(r, "alas-foodstuff")
+            self.assertContains(r, "تطبيق الإدارة")
             self.assertContains(self.client.get("/download/?lang=en"), "Download the app")
 
 
@@ -1153,3 +1156,7 @@ class SiteInquiryTests(Base):
         self.assertEqual(m.to, ["info@alasfoodstuff.com"])
         self.assertEqual(m.reply_to, ["a@b.com"])
         self.assertIn("مشمش مجفف", m.subject)
+        html = m.alternatives[0][0]
+        self.assertIn('dir="rtl"', html)
+        self.assertIn("مشمش مجفف", html)
+        self.assertIn("https://wa.me/963", html)

@@ -90,7 +90,7 @@ class AboutScreen extends StatelessWidget {
           FutureBuilder<PackageInfo>(
             future: PackageInfo.fromPlatform(),
             builder: (_, snap) => Text(
-              snap.hasData ? '${context.tr('app.version')} ${snap.data!.version} (${snap.data!.buildNumber})' : '',
+              snap.hasData ? '${context.tr('app.version')} ${snap.data!.version}' : '',
               textAlign: TextAlign.center,
               style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
             ),

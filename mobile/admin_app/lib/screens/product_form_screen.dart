@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:alas_shared/alas_shared.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -46,7 +48,7 @@ class _VariantRow {
         'price': price.text.trim(),
         'discount_price': discount.text.trim().isEmpty ? null : discount.text.trim(),
         'stock': int.tryParse(stock.text.trim()) ?? 0,
-        'min_order_qty': int.tryParse(moq.text.trim()) ?? 1,
+        'min_order_qty': 1, // no minimum order quantity
         'is_active': active,
         'sort_order': order,
       };
@@ -65,6 +67,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   bool _active = true, _featured = false;
   final _variants = <_VariantRow>[];
   List<ProductImage> _images = [];
+  // Photos picked for a product that is not saved yet; uploaded right after the first save.
+  final List<XFile> _pending = [];
   List<Category> _categories = [];
   List<Map<String, dynamic>> _specs = [];
   int? _id;
@@ -149,6 +153,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         _id = saved.id;
         _fill(saved);
       });
+      if (_pending.isNotEmpty) await _upload(List.of(_pending), clearPending: true);
+      if (!mounted) return;
       showSnack(context, context.tr('product.saved'));
     } catch (e) {
       if (mounted) showSnack(context, context.trError(e), error: true);
@@ -157,15 +163,36 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     }
   }
 
+  int get _imageCount => _images.length + _pending.length;
+
   Future<void> _addImages() async {
-    final files = await ImagePicker().pickMultiImage(maxWidth: 2000, imageQuality: 90, limit: 10 - _images.length);
+    final room = 10 - _imageCount;
+    if (room <= 0) return;
+    final picker = ImagePicker();
+    // pickMultiImage needs a limit of at least 2, so a single free slot picks one photo.
+    final files = room == 1
+        ? [if (await picker.pickImage(source: ImageSource.gallery, maxWidth: 2000, imageQuality: 90) case final f?) f]
+        : await picker.pickMultiImage(maxWidth: 2000, imageQuality: 90, limit: room);
     if (files.isEmpty || !mounted) return;
+    if (_id == null) {
+      setState(() => _pending.addAll(files.take(room)));
+      return;
+    }
+    await _upload(files.take(room).toList());
+  }
+
+  Future<void> _upload(List<XFile> files, {bool clearPending = false}) async {
     setState(() => _uploading = true);
     final api = context.read<AdminApi>();
     try {
       await api.uploadProductImages(_id!, files.map((f) => f.path).toList());
       final p = await api.product(_id!);
-      if (mounted) setState(() => _images = p.images);
+      if (mounted) {
+        setState(() {
+          _images = p.images;
+          if (clearPending) _pending.clear();
+        });
+      }
     } catch (e) {
       if (mounted) showSnack(context, context.trError(e), error: true);
     } finally {
@@ -199,6 +226,27 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     }
   }
 
+  Widget _thumb({required bool main, required Widget image, VoidCallback? onTap, required VoidCallback onRemove}) => Padding(
+        padding: const EdgeInsetsDirectional.only(end: 8),
+        child: Stack(children: [
+          GestureDetector(
+            onTap: onTap,
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: main ? AlasColors.primary : Colors.transparent, width: 2),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: SizedBox.square(dimension: 104, child: image),
+            ),
+          ),
+          PositionedDirectional(
+            top: 2,
+            end: 2,
+            child: IconButton.filledTonal(iconSize: 18, visualDensity: VisualDensity.compact, onPressed: onRemove, icon: const Icon(Icons.close)),
+          ),
+        ]),
+      );
+
   @override
   Widget build(BuildContext context) {
     final lang = context.lang;
@@ -216,58 +264,46 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   key: _form,
                   child: ListView(padding: const EdgeInsets.all(12), children: [
                     FormCard(title: context.tr('product.images'), children: [
-                      if (_id == null)
-                        Text(context.tr('product.images_after_save'))
-                      else
-                        SizedBox(
-                          height: 110,
-                          child: ListView(scrollDirection: Axis.horizontal, children: [
-                            for (final (i, img) in _images.indexed)
-                              Padding(
-                                padding: const EdgeInsetsDirectional.only(end: 8),
-                                child: Stack(children: [
-                                  GestureDetector(
-                                    onTap: i == 0 ? null : () => _makeMain(img),
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        border: Border.all(color: i == 0 ? AlasColors.primary : Colors.transparent, width: 2),
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: SizedBox.square(dimension: 104, child: NetImage(img.thumbnail, radius: 8)),
-                                    ),
-                                  ),
-                                  PositionedDirectional(
-                                    top: 2,
-                                    end: 2,
-                                    child: IconButton.filledTonal(
-                                      iconSize: 18,
-                                      visualDensity: VisualDensity.compact,
-                                      onPressed: () => _deleteImage(img),
-                                      icon: const Icon(Icons.close),
-                                    ),
-                                  ),
-                                ]),
-                              ),
-                            if (_images.length < 10)
-                              InkWell(
-                                onTap: _uploading ? null : _addImages,
-                                borderRadius: BorderRadius.circular(10),
-                                child: Container(
-                                  width: 104,
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: Theme.of(context).colorScheme.outline),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: _uploading
-                                      ? const Center(child: CircularProgressIndicator())
-                                      : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                          const Icon(Icons.add_photo_alternate_outlined),
-                                          Text(context.tr('product.add_images'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12)),
-                                        ]),
+                      Text(context.tr('product.images_hint'), style: Theme.of(context).textTheme.bodySmall),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        height: 110,
+                        child: ListView(scrollDirection: Axis.horizontal, children: [
+                          for (final (i, img) in _images.indexed)
+                            _thumb(
+                              main: i == 0,
+                              image: NetImage(img.thumbnail, radius: 8),
+                              onTap: i == 0 ? null : () => _makeMain(img),
+                              onRemove: () => _deleteImage(img),
+                            ),
+                          for (final (i, f) in _pending.indexed)
+                            _thumb(
+                              main: _images.isEmpty && i == 0,
+                              image: ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.file(File(f.path), fit: BoxFit.cover)),
+                              onTap: i == 0 ? null : () => setState(() => _pending.insert(0, _pending.removeAt(i))),
+                              onRemove: () => setState(() => _pending.removeAt(i)),
+                            ),
+                          if (_imageCount < 10)
+                            InkWell(
+                              onTap: _uploading ? null : _addImages,
+                              borderRadius: BorderRadius.circular(10),
+                              child: Container(
+                                width: 104,
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: Theme.of(context).colorScheme.outline),
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
+                                child: _uploading
+                                    ? const Center(child: CircularProgressIndicator())
+                                    : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                        const Icon(Icons.add_photo_alternate_outlined),
+                                        Text(context.tr('product.add_images'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12)),
+                                        Text('$_imageCount / 10', style: const TextStyle(fontSize: 11)),
+                                      ]),
                               ),
-                          ]),
-                        ),
+                            ),
+                        ]),
+                      ),
                     ]),
                     FormCard(title: context.tr('product.category'), children: [
                       DropdownButtonFormField<int>(
@@ -394,8 +430,6 @@ class _VariantEditorState extends State<_VariantEditor> {
         const SizedBox(height: 8),
         Row(children: [
           num(v.stock, context.tr('variant.stock'), integer: true),
-          const SizedBox(width: 8),
-          num(v.moq, context.tr('variant.moq'), integer: true),
         ]),
         const SizedBox(height: 8),
         TextFormField(controller: v.sku, decoration: InputDecoration(labelText: context.tr('variant.sku'), isDense: true)),

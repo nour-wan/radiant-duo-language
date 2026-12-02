@@ -1,5 +1,6 @@
 import 'package:alas_shared/alas_shared.dart';
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 import '../splash_screen.dart';
@@ -146,6 +147,16 @@ class AccountScreen extends StatelessWidget {
             }),
             _Tile(Icons.delete_forever_outlined, context.tr('acc.delete'), () => open(const DeleteAccountScreen()), danger: true),
           ]),
+        const SizedBox(height: 20),
+        // App version (version name only, e.g. "1.0.0")
+        FutureBuilder<PackageInfo>(
+          future: PackageInfo.fromPlatform(),
+          builder: (context, snap) => Text(
+            snap.hasData ? '${context.tr('app.version')} ${snap.data!.version}' : '',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ),
+        ),
         const SizedBox(height: 24),
       ]),
     );

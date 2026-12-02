@@ -115,7 +115,7 @@ def build_quote(items, coupon_code, user, lock=False, delivery_method=None, area
         line = Line(v, qty, rate, store.syp_rounding)
         if not (v.is_active and v.product.is_active and v.product.category.is_active):
             line.problem = "item_unavailable"
-        elif qty < v.min_order_qty:
+        elif qty < 1:
             line.problem = "below_min_qty"
         elif qty > v.stock:
             line.problem = "insufficient_stock"
@@ -179,7 +179,7 @@ def quote_payload(quote):
                 "regular_price": str(line.regular_price),
                 "line_total": str(line.line_total),
                 "stock": line.variant.stock,
-                "min_order_qty": line.variant.min_order_qty,
+                "min_order_qty": 1,
                 "problem": line.problem,
             }
             for line in quote.lines

@@ -166,5 +166,5 @@ Send "Delete account" on WhatsApp from your registered number to +963980387705, 
     },
 }
 
-ABOUT_AR = "آلاس لتجارة المواد الغذائية شريككم في توريد المكونات والمواد الأولية للصناعات الغذائية: الشوكولا والكاكاو، المكسرات، الفواكه المجففة، مستلزمات المخابز والحلويات، الآيس كريم والألبان، النكهات، الزيوت، المحليات والمثبتات. نخدم المعامل والمخابز والمطاعم والمحال بأسعار جملة واستجابة مهنية."
-ABOUT_EN = "Alas for Foodstuff Trading is your partner for food ingredients and raw materials: chocolate and cocoa, nuts, dried fruits, bakery and confectionery supplies, ice cream and dairy bases, flavors, oils, sweeteners and stabilizers. We serve factories, bakeries, restaurants and shops with wholesale prices and a professional response."
+ABOUT_AR = "آلاس لتجارة المواد الغذائية شريككم في توريد المكونات الغذائية بأسعار الجملة منذ عام 1976: الفواكه المعلبة، والسيروبات، والفواكه المهروسة، والكاكاو الخام، وزبدة الكاكاو، والقهوة. نخدم المعامل والمخابز والمطاعم والمقاهي والمحال بجودة نلتزم بها واستجابة مهنية."
+ABOUT_EN = "Alas for Foodstuff Trading has been your partner for wholesale food ingredients since 1976: canned fruits, syrups, fruit purees, raw cocoa, cocoa butter and coffee. We serve factories, bakeries, restaurants, cafés and shops with consistent quality and a professional response."

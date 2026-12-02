@@ -40,6 +40,9 @@ ThemeData buildAlasTheme({required Brightness brightness, required String langua
     onPrimary: dark ? const Color(0xFF180C06) : const Color(0xFFFBF8F1),
     secondary: dark ? AlasColors.secondaryDark : AlasColors.secondary,
     onSecondary: dark ? const Color(0xFF1B110B) : const Color(0xFFFBF8F1),
+    // Selected chips and segments: brown with white text (beige with dark text at night).
+    secondaryContainer: dark ? AlasColors.secondaryDark : AlasColors.secondary,
+    onSecondaryContainer: dark ? const Color(0xFF1B110B) : Colors.white,
     tertiary: AlasColors.sale,
     onTertiary: Colors.white,
     error: AlasColors.destructive,
@@ -127,10 +130,24 @@ ThemeData buildAlasTheme({required Brightness brightness, required String langua
         textStyle: withFallback(textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
       ),
     ),
+    // Unselected: white with brown text. Selected: brown with white text.
     chipTheme: base.chipTheme.copyWith(
       side: BorderSide(color: scheme.outline),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      labelStyle: withFallback(textTheme.labelMedium),
+      backgroundColor: scheme.surface,
+      selectedColor: scheme.secondaryContainer,
+      checkmarkColor: scheme.onSecondaryContainer,
+      labelStyle: withFallback(textTheme.labelMedium)?.copyWith(
+        color: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? scheme.onSecondaryContainer : scheme.secondary),
+      ),
+      secondaryLabelStyle: withFallback(textTheme.labelMedium)?.copyWith(color: scheme.onSecondaryContainer),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? scheme.secondaryContainer : scheme.surface),
+        foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? scheme.onSecondaryContainer : scheme.secondary),
+        iconColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? scheme.onSecondaryContainer : scheme.secondary),
+      ),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: scheme.surface,

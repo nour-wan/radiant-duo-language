@@ -35,7 +35,7 @@ class CartLine {
         unitPrice: toMoney(j['u']),
         regularPrice: toMoney(j['r']),
         quantity: j['q'] as int,
-        minQty: j['m'] as int? ?? 1,
+        minQty: 1, // no minimum order quantity
         stock: j['st'] as int? ?? 0,
       );
 
@@ -122,7 +122,7 @@ class Cart extends ChangeNotifier {
   void add(ProductDetail p, Variant v, int qty) {
     final existing = lines.where((l) => l.variantId == v.id).firstOrNull;
     if (existing != null) {
-      existing.quantity = (existing.quantity + qty).clamp(v.minOrderQty, v.stock < v.minOrderQty ? v.minOrderQty : v.stock);
+      existing.quantity = (existing.quantity + qty).clamp(1, v.stock < 1 ? 1 : v.stock);
       existing.unitPrice = v.effectivePrice;
     } else {
       lines.add(CartLine(
@@ -137,7 +137,7 @@ class Cart extends ChangeNotifier {
         unitPrice: v.effectivePrice,
         regularPrice: v.price,
         quantity: qty,
-        minQty: v.minOrderQty,
+        minQty: 1,
         stock: v.stock,
       ));
     }
@@ -230,7 +230,7 @@ class Cart extends ChangeNotifier {
           ..unitPrice = ql.unitPrice
           ..regularPrice = ql.regularPrice
           ..stock = ql.stock
-          ..minQty = ql.minOrderQty
+          ..minQty = 1
           ..problem = ql.problem;
       }
       _persist();
