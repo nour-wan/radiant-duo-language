@@ -62,9 +62,9 @@ We may update this policy from time to time; the date of the last update is show
 - يجب أن تكون البيانات التي تقدمها صحيحة ومحدّثة.
 - أنت مسؤول عن الحفاظ على سرية كلمة المرور وعن جميع الطلبات المقدمة من حسابك.
 ## المنتجات والأسعار
-- الأسعار بالدولار الأمريكي وتُحدَّد عند تأكيد الطلب، ويحق لنا تعديلها في أي وقت قبل تقديم الطلب.
+- الأسعار بالليرة السورية وتُحدَّد عند تأكيد الطلب، ويحق لنا تعديلها في أي وقت قبل تقديم الطلب.
 - الصور توضيحية وقد تختلف العبوة أو اللون قليلاً عن الصورة.
-- الكميات المتاحة محدودة بالمخزون، ولبعض العبوات حد أدنى للطلب.
+- الكميات المتاحة محدودة بالمخزون.
 ## الطلبات
 - يُعد الطلب مقبولاً بعد تأكيده من فريقنا. يحق لنا رفض أو إلغاء أي طلب في حال نفاد المخزون أو خطأ في السعر أو عدم القدرة على التواصل معك.
 - يمكنك إلغاء الطلب من التطبيق ما دام بحالة «قيد المراجعة».
@@ -84,9 +84,9 @@ We may update this policy from time to time; the date of the last update is show
 - The information you provide must be accurate and up to date.
 - You are responsible for keeping your password confidential and for all orders placed from your account.
 ## Products and prices
-- Prices are in US dollars and are fixed when the order is placed; we may change them at any time before an order is placed.
+- Prices are in Syrian pounds and are fixed when the order is placed; we may change them at any time before an order is placed.
 - Images are illustrative and packaging or color may differ slightly.
-- Quantities are limited to available stock, and some packages have a minimum order quantity.
+- Quantities are limited to available stock.
 ## Orders
 - An order is accepted once confirmed by our team. We may refuse or cancel an order in case of stock shortage, pricing error or if we cannot reach you.
 - You can cancel an order from the app while it is "Pending".
